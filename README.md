@@ -20,7 +20,7 @@ Secure remote access to Home Assistant via zrok without port forwarding or VPN c
 - 🌍 Public HTTPS URL with automatic SSL
 - 🔐 Optional password protection
 - 🔄 Auto-restart and crash recovery
-- 🏗️ Multi-architecture support (amd64, ARM64, ARMv7)
+- 🏗️ Multi-architecture support (amd64, ARM64)
 - 🆓 Free tier available
 
 [📖 Full Documentation](zrok-share/README.md)

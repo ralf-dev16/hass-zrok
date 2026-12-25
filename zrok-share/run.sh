@@ -11,9 +11,9 @@ set -e
 # ------------------------------------------------------------------------------
 
 CONFIG_PATH=/data/options.json
-ZROK_HOME=/data/.zrok
+# zrok v2 always stores its environment in $HOME/.zrok2
 export HOME=/data
-export ZROK_ROOT="$ZROK_HOME"
+ZROK_HOME="$HOME/.zrok2"
 
 # Get version from environment (set during build) or fallback
 ADDON_VERSION="${ADDON_VERSION:-unknown}"
@@ -74,33 +74,25 @@ enable_zrok() {
     bashio::log.info "This may take a few moments..."
 
     # Capture output and exit code separately
-    output=$(zrok enable --headless "$ZROK_TOKEN" 2>&1) || exit_code=$?
+    output=$(zrok2 enable --headless "$ZROK_TOKEN" 2>&1) || exit_code=$?
 
     # Log each line of output
     while IFS= read -r line; do
         [ -n "$line" ] && bashio::log.info "$line"
     done <<< "$output"
 
-    # Check for 401 error (token already used)
+    # Check for 401 error (token not accepted by the zrok service)
     if echo "$output" | grep -q "401.*enableUnauthorized\|enableUnauthorized.*401"; then
         bashio::log.fatal "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        bashio::log.fatal "TOKEN ALREADY USED"
+        bashio::log.fatal "TOKEN NOT ACCEPTED"
         bashio::log.fatal "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        bashio::log.fatal "This zrok token has already been used to create an environment."
+        bashio::log.fatal "The zrok v2 service rejected the configured token."
         bashio::log.fatal ""
-        bashio::log.fatal "To fix this, you have two options:"
-        bashio::log.fatal ""
-        bashio::log.fatal "Option 1: Delete the old environment"
-        bashio::log.fatal "  1. Go to https://api-v1.zrok.io"
-        bashio::log.fatal "  2. Log in to your account"
-        bashio::log.fatal "  3. Delete the old environment"
-        bashio::log.fatal "  4. Request a new invite token"
-        bashio::log.fatal "  5. Update the token in the add-on configuration"
-        bashio::log.fatal ""
-        bashio::log.fatal "Option 2: Get a new token"
-        bashio::log.fatal "  1. Go to https://zrok.io"
-        bashio::log.fatal "  2. Request a new invite token"
+        bashio::log.fatal "To fix this:"
+        bashio::log.fatal "  1. Go to https://api-v2.zrok.io and log in (or sign up at https://zrok.io)"
+        bashio::log.fatal "  2. Copy your account token"
         bashio::log.fatal "  3. Update the token in the add-on configuration"
+        bashio::log.fatal "  4. Restart the add-on"
         bashio::log.fatal "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         return 1
     fi
@@ -135,7 +127,7 @@ verify_zrok_status() {
     local status_exit_code
 
     while [ $attempt -le $max_retries ]; do
-        status_output=$(zrok status 2>&1) || status_exit_code=$?
+        status_output=$(zrok2 status 2>&1) || status_exit_code=$?
         status_exit_code=${status_exit_code:-0}
 
         bashio::log.debug "zrok status output: $status_output"
@@ -168,7 +160,12 @@ FRESH_ENABLE=false
 
 # Check if zrok is already enabled
 if [ ! -f "$ZROK_HOME/environment.json" ]; then
-    bashio::log.info "No existing zrok environment found."
+    if [ -f "$HOME/.zrok/environment.json" ]; then
+        bashio::log.warning "Found a zrok v1 environment. zrok v2 cannot reuse it, creating a new one."
+        bashio::log.warning "Your public URL will change. The old environment can be deleted at https://api-v1.zrok.io"
+    else
+        bashio::log.info "No existing zrok environment found."
+    fi
     if ! enable_zrok; then
         exit 1
     fi
@@ -192,9 +189,9 @@ if [ "$FRESH_ENABLE" = "false" ] && ! verify_zrok_status; then
     bashio::log.error "  - The zrok service is temporarily unavailable"
     bashio::log.error ""
     bashio::log.error "To fix this:"
-    bashio::log.error "  1. Go to https://api-v1.zrok.io and log in"
+    bashio::log.error "  1. Go to https://api-v2.zrok.io and log in"
     bashio::log.error "  2. Delete any old environments"
-    bashio::log.error "  3. Request a NEW invite token (old tokens cannot be reused)"
+    bashio::log.error "  3. Copy your account token"
     bashio::log.error "  4. Update the token in the add-on configuration"
     bashio::log.error "  5. Restart the add-on"
     bashio::log.error ""
@@ -211,7 +208,7 @@ fi
 # Build zrok share command
 # ------------------------------------------------------------------------------
 
-ZROK_CMD="zrok share public --headless"
+ZROK_CMD="zrok2 share public --headless"
 
 # Add backend URL
 ZROK_CMD="$ZROK_CMD $BACKEND_URL"
@@ -241,9 +238,11 @@ MAX_RETRIES=999999  # Effectively infinite if auto_restart is enabled
 while true; do
     # Start zrok share and capture output
     if $ZROK_CMD 2>&1 | while IFS= read -r line; do
-        # Highlight important information
-        if [[ "$line" =~ https://.* ]]; then
-            bashio::log.info "🌍 Public URL: $line"
+        # Highlight the public URL(s). zrok v2 logs them inside a JSON line.
+        if [[ "$line" == *"access your zrok share at"*"://"* ]]; then
+            while IFS= read -r url; do
+                bashio::log.info "🌍 Public URL: $url"
+            done < <(grep -oE 'https?://[^"\\[:space:]]+' <<< "$line")
             bashio::log.info "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         else
             bashio::log.info "$line"
@@ -271,7 +270,7 @@ while true; do
             if ! verify_zrok_status; then
                 bashio::log.error "zrok environment is no longer valid."
                 bashio::log.error "The environment may have been deleted on the server or there is a persistent network issue."
-                bashio::log.error "Please check your zrok account at https://api-v1.zrok.io and configure a new token if needed."
+                bashio::log.error "Please check your zrok account at https://api-v2.zrok.io and configure a new token if needed."
                 # Remove invalid environment file
                 rm -f "$ZROK_HOME/environment.json"
                 exit 1

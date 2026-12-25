@@ -170,7 +170,7 @@ This add-on is built on Home Assistant base images:
 
 This project also uses the following tools and libraries at build time and runtime:
 
-- **Alpine Linux** - MIT License and other open source licenses
+- **Debian GNU/Linux** - Various open source licenses (see https://www.debian.org/legal/licenses/)
 - **bash** - GNU General Public License v3.0
 - **curl** - MIT/X derivate license
 - **jq** - MIT License

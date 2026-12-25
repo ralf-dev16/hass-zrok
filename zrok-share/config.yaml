@@ -1,12 +1,13 @@
 name: zrok Share
-version: 0.0.20
+version: 0.0.21
+breaking_versions:
+  - 0.0.21
 slug: zrok-share
 description: Secure remote access to Home Assistant via zrok zero-trust networking
 url: https://github.com/ralf-dev16/hass-zrok
 arch:
   - amd64
   - aarch64
-  - armv7
 init: false
 startup: application
 boot: auto

@@ -5,6 +5,23 @@ All notable changes to this add-on will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.21] - 2026-12-25
+
+### Changed
+- **Breaking:** Update from zrok v1 to zrok v2 (2.0.12). The add-on creates a new zrok environment on first start,
+  so **your public URL changes**. See "Upgrading to 0.0.21" in the documentation
+- Pin the zrok version and verify its checksum instead of installing whatever release is the latest
+- Update the base image from Debian 12 (bookworm) to Debian 13 (trixie)
+- Update all GitHub Actions and pin third-party actions to fixed commits
+
+### Removed
+- **Breaking:** Support for armv7 (32-bit ARM), Home Assistant no longer publishes base images for it
+
+### Fixed
+- The image build now fails if zrok cannot be installed, instead of publishing a broken image
+- Log shows only the plain public URL, and errors containing a link are no longer labelled as public URL
+- Error message for a rejected token (401) no longer claims that the token was already used
+
 ## [0.0.16] - 2026-01-28
 
 ### Fixed
@@ -109,7 +126,7 @@ If you previously ran zrok manually:
 1. Stop your manual zrok process
 2. Install this add-on
 3. Configure with your existing zrok token
-4. The add-on will create a new zrok environment in `/data/.zrok`
+4. The add-on will create a new zrok environment in `/data/.zrok2`
 5. Your old zrok environment can be safely deleted
 
 Note: You'll get a new public URL when using the add-on.
