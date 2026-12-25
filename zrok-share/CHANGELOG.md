@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The image build now fails if zrok cannot be installed, instead of publishing a broken image
 - Log shows only the plain public URL, and errors containing a link are no longer labelled as public URL
+- `auto_restart: false` is now respected, before the add-on always restarted the share
 - Error message for a rejected token (401) no longer claims that the token was already used
 
 ## [0.0.16] - 2026-01-28

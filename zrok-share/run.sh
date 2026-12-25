@@ -26,7 +26,8 @@ BACKEND_URL=$(jq -r '.backend_url // empty' "$CONFIG_PATH")
 BASIC_AUTH_USERNAME=$(jq -r '.basic_auth_username // empty' "$CONFIG_PATH")
 BASIC_AUTH_PASSWORD=$(jq -r '.basic_auth_password // empty' "$CONFIG_PATH")
 SHARE_MODE=$(jq -r '.share_mode // "public"' "$CONFIG_PATH")
-AUTO_RESTART=$(jq -r '.auto_restart // true' "$CONFIG_PATH")
+# Note: "// true" would also replace an explicit false, so check for null instead
+AUTO_RESTART=$(jq -r 'if .auto_restart == null then true else .auto_restart end' "$CONFIG_PATH")
 LOG_LEVEL=$(jq -r '.log_level // "info"' "$CONFIG_PATH")
 
 # Set log level
