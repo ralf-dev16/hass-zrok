@@ -91,7 +91,7 @@ Internet User → HTTPS → zrok.io Platform → Encrypted Tunnel → Your Home 
 1. **Startup:**
    - Add-on reads configuration from `/data/options.json`
    - Verifies zrok token and enables zrok environment
-   - Starts `zrok share public` command
+   - Starts `zrok2 share public` command
    - Generates public HTTPS URL
 
 2. **Request Flow:**
@@ -114,7 +114,7 @@ Internet User → HTTPS → zrok.io Platform → Encrypted Tunnel → Your Home 
 - Persists: Across add-on restarts and updates
 
 **zrok Environment:**
-- Location: `/data/.zrok/`
+- Location: `/data/.zrok2/`
 - Contents: OpenZiti identity, credentials, environment config
 - Persists: Across add-on restarts (not across re-enables)
 
@@ -433,6 +433,18 @@ ha addons restart zrok-share
 ha addons rebuild zrok-share
 ```
 
+### Upgrading to 0.0.21 (zrok v2)
+
+Version 0.0.21 switches from zrok v1 to zrok v2. The two do not share their local environment, so on the
+first start the add-on enables a new one with the configured `zrok_token`:
+
+1. Install the update and start the add-on
+2. Copy the **new public URL** from the log (bookmarks and the Companion App need the new URL)
+3. If the log says `TOKEN NOT ACCEPTED`, copy your account token from <https://api-v2.zrok.io> into the configuration
+4. Optional: delete the old environment at <https://api-v1.zrok.io>
+
+32-bit ARM (`armv7`) is no longer supported, because Home Assistant no longer publishes base images for it.
+
 ### Invalid Token Error
 
 **Symptom:** `Failed to enable zrok` in logs
@@ -460,7 +472,7 @@ ha addons rebuild zrok-share
 **Debug:**
 ```bash
 # From HA SSH terminal
-docker exec addon_local_zrok-share zrok status
+docker exec addon_local_zrok-share zrok2 status
 ```
 
 ### Connection Drops
@@ -562,7 +574,7 @@ git clone https://github.com/ralf-dev16/hass-zrok
 cd hass-zrok/zrok-share
 
 # Build for your architecture
-docker build --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base:latest -t zrok-share-local .
+docker build --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:trixie -t zrok-share-local .
 
 # Test run
 docker run --rm -v /path/to/test/data:/data zrok-share-local

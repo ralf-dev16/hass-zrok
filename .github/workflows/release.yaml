@@ -22,7 +22,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
@@ -146,7 +146,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -221,7 +221,6 @@ jobs:
           Supported architectures:
           - amd64 (x86_64)
           - aarch64 (ARM 64-bit)
-          - armv7 (ARM 32-bit, Raspberry Pi)
 
           ## Support
 
@@ -237,7 +236,7 @@ jobs:
           cat full-release-notes.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5  # v3
         with:
           tag_name: ${{ needs.validate.outputs.tag }}
           name: zrok Share ${{ needs.validate.outputs.version }}
@@ -293,7 +292,6 @@ jobs:
 
           - ✅ amd64 (x86_64)
           - ✅ aarch64 (ARM 64-bit)
-          - ✅ armv7 (ARM 32-bit)
 
           ### Next Steps
 

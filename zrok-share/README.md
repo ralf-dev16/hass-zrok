@@ -1,9 +1,8 @@
 # zrok Share Add-on for Home Assistant
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.21-blue.svg)
 ![Supports amd64](https://img.shields.io/badge/amd64-yes-green.svg)
 ![Supports aarch64](https://img.shields.io/badge/aarch64-yes-green.svg)
-![Supports armv7](https://img.shields.io/badge/armv7-yes-green.svg)
 
 Secure remote access to your Home Assistant instance via [zrok](https://zrok.io) zero-trust networking.
 
@@ -23,7 +22,7 @@ Using zrok's zero-trust networking platform (built on OpenZiti), you get a secur
 - 🌍 **Public HTTPS URL** - Automatic SSL certificate, no configuration needed
 - 🔐 **Optional Password Protection** - Basic Authentication for additional security
 - 🔄 **Auto-Restart** - Automatic recovery from crashes and network issues
-- 🏗️ **Multi-Architecture** - Supports amd64, aarch64 (ARM64), and armv7 (Raspberry Pi)
+- 🏗️ **Multi-Architecture** - Supports amd64 and aarch64 (ARM64, e.g. Raspberry Pi with a 64-bit OS)
 - 📊 **Simple Setup** - Configure once, works forever
 - 🆓 **Free & Open Source** - No subscription required
 
